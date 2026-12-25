@@ -6,7 +6,7 @@ import { meta as metamask } from "../agents/metamask.mjs";
 import { meta as tempo } from "../agents/tempo.mjs";
 
 export const AGENTS = [circle, coinbase, metamask, tempo];
-const REPO = "https://github.com/kato9292929/agent-wallet-lab";
+const REPO = "https://github.com/kato9292929/kato9292929-agent-wallet-lab";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const jst = (iso) => (iso ? new Date(iso).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", hour12: false }) : "—");
 export const secs = (ms) => (ms === null || ms === undefined ? "—" : ms < 60_000 ? `${(ms / 1000).toFixed(1)}秒` : `${Math.floor(ms / 60_000)}分${Math.round((ms % 60_000) / 1000)}秒`);
