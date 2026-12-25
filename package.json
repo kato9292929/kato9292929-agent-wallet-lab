@@ -1,0 +1,25 @@
+{
+  "name": "agent-wallet-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node src/site/build.mjs",
+    "lab": "node src/cli.mjs"
+  },
+  "dependencies": {
+    "@circle-fin/cli": "1.5.1",
+    "@metamask/smart-accounts-kit": "2.0.0",
+    "@metamask/x402": "1.0.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@x402/core": "2.29.0",
+    "@x402/evm": "2.29.0",
+    "@x402/fetch": "2.29.0",
+    "mppx": "0.24.2",
+    "viem": "2.58.15"
+  }
+}

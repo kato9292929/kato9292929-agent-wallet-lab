@@ -1,8 +1,24 @@
 # 着手前の調査（2026-12-25）
 
-実装前に、公式ドキュメント・ライブラリの最新版・本番の応答で確かめた結果。決済はまだ1件も行っていない。
+公式ドキュメント・ライブラリの最新版・本番の応答・資金を使わない予行で確かめた結果。
 
-## そのままでは動かない点
+## 決めた構成
+
+- x402の購入先はEDINET402（`https://osd.x402jp.com/api/edinet/company/7203`、BaseのUSDC、0.005）
+- metamaskの購入先は`https://osd.x402jp.com/api/edinet/erc7710/company/7203`。同じデータを同じ価格で返し、MetaMaskのfacilitatorだけにつなぐ。既存URLの402は変わっていない
+- circleは`services pay --direct`。スマートアカウントの署名が受け付けられるかは最初の1回で確かめる
+- coinbaseはWallet MCPのagent wallet。クライアント登録と許可画面までこの環境から届く。使えないときだけCDP SDKにする
+- Tempoの資金は、BaseのUSDCからRelay（鍵は不要）でOUSDにする。5.40 USDCの見積りは最低5.267 OUSD
+- 鍵はサブエージェントごとに新しく作る
+
+## 資金を使わない予行
+
+| 対象 | 方法 | 結果 |
+| --- | --- | --- |
+| metamask | Baseの`eth_call`で委任の引き換えを模擬 | 上限0.05なら通り、0.004では`ERC20TransferAmountEnforcer:allowance-exceeded`。エージェントが0.005の再委任に署名しても親の上限が効く |
+| tempo | テストネットで5.25 OUSDを請求する売り手を立てて購入 | 上限0.5の鍵は`SpendingLimitExceeded`、失効した鍵は`KeyAlreadyRevoked`、購入用の鍵は通る。アクセスキー自身による上限変更は`UnauthorizedCaller` |
+
+## 最初の構成で動かなかった点
 
 | 対象 | 事実 | 根拠 |
 | --- | --- | --- |
@@ -19,15 +35,16 @@ MetaMaskが運営するfacilitatorがBase本番（`eip155:8453`）で`eip3009`�
 
 - URL：`https://tx-sentinel-base-mainnet.dev-api.cx.metamask.io/platform/v2/x402`（公式の手順に載る本番用URLが`dev-api`。`api.cx`側の応答にBase本番は無い）
 - 手順：https://docs.metamask.io/smart-accounts-kit/development/guides/x402/seller/
-- `@x402/core`は、同じscheme・networkについて先に登録したfacilitatorだけを使う。PayAIと並べて足すだけでは使われないため、JINではERC-7710用のサーバを分けて持つ
+- `@x402/core`は、同じscheme・networkについて先に登録したfacilitatorだけを使う。PayAIと並べて足すだけでは使われないため、ERC-7710用のサーバを分けて持つ
 - Circle CLIはERC-7710の選択肢を扱わないため、402ではEIP-3009のBaseを先に並べる
 
 ## 上限と停止
 
 | ウォレット | 上限 | 判定する場所（文書上） | 停止 |
 | --- | --- | --- | --- |
-| circle | `circle wallet limit set`（1回・1日・1週間・1か月。変更にメールのコード） | CircleのAPI | 専用の停止は文書に無い。`circle wallet logout --scope all`。サーバ側の失効の有無は、コマンドの文書（失効しない）とCLI 1.5.1のREADME（失効する）で食い違う。実測する |
-| coinbase（CDP SDK） | Policy Engineの`signEvmTypedData`で1回の額。累計は`SpendControls` | 前者はCDPのAPI、後者はエージェントのコード | 全署名を拒否するポリシーへ差し替え |
+| circle | `circle wallet limit set`（1回・1日・1週間・1か月。変更にメールのコード） | CircleのAPI | 専用の停止は文書に無い。`circle wallet logout --scope all`。サーバ側の失効の有無は、CLI 1.5.1のヘルプでは失効する。実測する |
+| coinbase（Wallet MCP） | agent walletの24時間の上限（ブラウザで設定） | CoinbaseのAPI | ブラウザのDisconnect |
+| coinbase（CDP SDK、予備） | `maxCumulativeSpend` | エージェントのプロセスの中 | 全署名を拒否するポリシーへ差し替え |
 | metamask | 委任のcaveat（`erc20TransferAmount`・`erc20PeriodTransfer`） | オンチェーン（facilitatorの事前の模擬実行で先に断られうる） | `disableDelegation`（BaseのETHが必要） |
 | tempo | `--max-spend`とアクセスキーの上限 | 前者はCLI、後者はオンチェーン | `revokeKey` |
 
@@ -42,12 +59,8 @@ MetaMaskが運営するfacilitatorがBase本番（`eip155:8453`）で`eip3009`�
 - 同じ`Idempotency-Key`は24時間同じ購入を指すが、二重送金は防がない。503・タイムアウトでは払い直さず、購入IDの状態を約10秒ごとに確かめる
 - 残高の表示は`credited`から約15秒遅れうる
 
-## 実行の順番
-
-tempoは上限→停止→購入の順にする。購入後は残高が無くなり、残高不足と上限・失効による拒否を区別できない。断られるはずの決済が通った場合は、それを1回の購入として扱い、追加で買わない。
-
 ## 未確認
 
 - 日本の利用可否を明記した条項は、確認できたOpenRouter・Circle・MetaMaskの規約には見つからなかった。CoinbaseとTempoの規約は取得できていない
 - CircleのウォレットがBaseに配備済みか。未配備だとUSDCが署名を検証できない可能性がある。ログイン後に確かめる
-- CDPのAPIキーにポリシー変更の権限があるか（一覧の取得は成功）
+- Wallet MCPの上限に保存できる最小額
