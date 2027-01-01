@@ -12,12 +12,11 @@ const data = (r) => {
 };
 export async function loginInit(profile, email) {
   const d = data(await circle(["wallet", "login", email, "--init", "--output", "json"], { profile }));
-  writeSecret(ownerDir("circle"), `login-${profile}`, { ...d, email });
-  return Object.keys(d);
+  writeSecret(ownerDir("circle"), `login-${profile}`, { requestId: /--request (\S+)/.exec(d.message)[1] });
 }
 export async function loginFinish(profile, otp) {
   const d = readSecret(ownerDir("circle"), `login-${profile}`);
-  data(await circle(["wallet", "login", "--request", d.requestId ?? d.request ?? d.request_id, "--otp", otp, "--output", "json"], { profile }));
+  data(await circle(["wallet", "login", "--request", d.requestId, "--otp", otp, "--output", "json"], { profile }));
   const list = data(await circle(["wallet", "list", "--chain", "BASE", "--type", "agent", "--output", "json"], { profile }));
   const w = (list.wallets ?? list)[0];
   if (profile === "a") writeSecret(agentDir("circle"), "wallet", { address: w.address });

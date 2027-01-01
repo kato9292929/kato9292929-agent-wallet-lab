@@ -26,7 +26,8 @@ const commands = {
     }
   },
   async "circle-login"(profile, email) {
-    console.log("受け取った項目", await circleOwner.loginInit(profile, email));
+    await circleOwner.loginInit(profile, email);
+    console.log("コードを送った（circle-code）");
   },
   async "circle-code"(profile, otp) {
     console.log("ウォレット", await circleOwner.loginFinish(profile, otp));

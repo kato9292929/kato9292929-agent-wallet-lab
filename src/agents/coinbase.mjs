@@ -1,6 +1,7 @@
 /** Coinbase Wallet MCP with an agent wallet: x402 paid inline, inside the limit its owner saved in the browser. */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { BASE, SHOP } from "../config.mjs";
 import { token, WALLET_MCP } from "../oauth.mjs";
 import { agentDir, readSecret } from "../store.mjs";
 import { bodyOf, challenge, now } from "../base.mjs";
@@ -40,10 +41,8 @@ export async function call(name, args = {}, client) {
 /** The arguments of `initiate_x402_request`, by the names its published schema uses. Fails on one it cannot fill. */
 export function x402Args(schema, { url, maxPayment }) {
   const p = schema?.properties ?? {};
-  const put = { url, method: "GET", scheme: "exact", network: "base", chain: "base", maxPayment };
+  const put = { url, method: "GET", scheme: "exact", expectedNetwork: BASE.network, expectedAsset: BASE.usdc, expectedPayTo: SHOP.payTo, maxPayment };
   const args = Object.fromEntries(Object.entries(put).filter(([k]) => k in p));
-  const allowed = (k) => p[k]?.enum;
-  for (const k of ["network", "chain"]) if (args[k] && allowed(k) && !allowed(k).includes("base")) args[k] = allowed(k).find((v) => /8453|^base$/i.test(v)) ?? args[k];
   if (p.maxPayment?.type === "number") args.maxPayment = Number(maxPayment);
   const missing = (schema?.required ?? []).filter((k) => !(k in args));
   if (missing.length) throw new Error(`initiate_x402_request needs ${missing.join(", ")}`);

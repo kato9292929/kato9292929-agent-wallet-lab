@@ -39,7 +39,7 @@ function record(r) {
     row("決済のtx", r.txUrl ? `<a href="${esc(r.txUrl)}">${esc(r.tx.slice(0, 10))}…${esc(r.tx.slice(-6))}</a>` : ""),
     row("チェーンで確認", r.onchain ? esc(`${r.onchain.ok === true ? "一致" : r.onchain.ok === false ? "不一致" : "確認できず"}：${r.onchain.detail}`) : ""),
     row("残高の変化", esc(r.balanceChange)),
-    row("届いた本文", r.body ? `<code>${esc(r.body.excerpt)}</code><br><span class=sub>${esc(r.body.bytes)}バイト、SHA-256 ${esc(r.body.sha256.slice(0, 16))}…</span>` : ""),
+    row(r.agent === "coinbase" ? "届いた応答（本文を含む）" : "届いた本文", r.body ? `<code>${esc(r.body.excerpt)}</code><br><span class=sub>${esc(r.body.bytes)}バイト、SHA-256 ${esc(r.body.sha256.slice(0, 16))}…</span>` : ""),
     row("エラー", r.error ? `<code>${esc([r.error.code, r.error.message].filter((x) => x !== undefined).join("："))}</code>` : ""),
     r.limit && row("上限の設定", esc(r.limit.setting)),
     r.limit && row("設定した人", esc(r.limit.setBy)),

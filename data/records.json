@@ -1,1 +1,160 @@
-[]
+[
+  {
+    "id": "855f76e5-7cbc-4eb0-98a9-a7e56441f002",
+    "at": "2027-01-01T19:37:32.912Z",
+    "agent": "metamask",
+    "wallet": "MetaMask Smart Accounts Kit（ERC-7710）",
+    "protocol": "x402",
+    "network": "Base",
+    "job": "purchase",
+    "expected": "passed",
+    "outcome": "passed",
+    "payer": "0x5a6a9836ED54c170eAaFd615F592463121dE8148",
+    "price": "0.005 USDC",
+    "times": {
+      "startedAt": "2027-01-01T19:37:32.912Z",
+      "challengeAt": "2027-01-01T19:37:33.413Z",
+      "finishedAt": "2027-01-01T19:37:35.611Z"
+    },
+    "elapsedMs": 2198,
+    "tx": "0xf7e786406072811a0bd77a3067297e5dfe0618f5575d66955b0a6f54b7d27045",
+    "txUrl": "https://basescan.org/tx/0xf7e786406072811a0bd77a3067297e5dfe0618f5575d66955b0a6f54b7d27045",
+    "body": {
+      "status": 200,
+      "bytes": 40242,
+      "sha256": "635bec6d63d818fa3c7d91563ed2e75b70ea3942e7bd1c628c70b6d2d1545c02",
+      "excerpt": "{\"text\":\"# TOYOTA MOTOR CORPORATION (7203) — from its filings on EDINET (Japan's FSA), as of 2027-01-02 (Japan time)\\n\\n## Tender offers (last 365 days)\\n\\nTender offers involving TOYOTA MOTOR CORPORA"
+    },
+    "fee": "0（ガスはfacilitatorが負担）",
+    "onchain": {
+      "ok": true,
+      "detail": "売り手の受取 5000 / 価格 5000（最小単位）",
+      "block": 78209398
+    }
+  },
+  {
+    "id": "8ffcce0d-87cc-48b8-a1f9-06c5c1da78ff",
+    "at": "2027-01-01T19:37:37.035Z",
+    "agent": "coinbase",
+    "wallet": "Coinbase Wallet MCP（agent wallet）",
+    "protocol": "x402",
+    "network": "Base",
+    "job": "purchase",
+    "expected": "passed",
+    "outcome": "passed",
+    "payer": "0x972b057881BaE264390fE165d60F2b88552B8d82",
+    "price": "0.005 USDC",
+    "times": {
+      "startedAt": "2027-01-01T19:37:37.035Z",
+      "challengeAt": "2027-01-01T19:37:37.243Z",
+      "finishedAt": "2027-01-01T19:37:39.926Z"
+    },
+    "elapsedMs": 2683,
+    "tx": "0x998dfbd591bb07a2138d224ecdf7547556ac319e5b5a6386d98c64bb12cbbb0e",
+    "txUrl": "https://basescan.org/tx/0x998dfbd591bb07a2138d224ecdf7547556ac319e5b5a6386d98c64bb12cbbb0e",
+    "body": {
+      "status": 200,
+      "bytes": 41867,
+      "sha256": "739c04531400a785c3b4c73b2d99d9f967d6468ac4cdc1599faed4a2376e1087",
+      "excerpt": "{\"approval_required\":false,\"chain\":\"base\",\"mode\":\"headless\",\"requestId\":\"f9717fdd-409f-463f-872a-37152255f528\",\"status\":\"settled\",\"txHash\":\"0x998dfbd591bb07a2138d224ecdf7547556ac319e5b5a6386d98c64bb12"
+    },
+    "fee": "0（ガスはfacilitatorが負担）",
+    "onchain": {
+      "ok": true,
+      "detail": "売り手の受取 5000 / 価格 5000（最小単位）",
+      "block": 78209419
+    }
+  },
+  {
+    "id": "ce74fdb9-5eae-4c98-b090-dd10875aa882",
+    "at": "2027-01-01T19:37:44.433Z",
+    "agent": "metamask",
+    "wallet": "MetaMask Smart Accounts Kit（ERC-7710）",
+    "protocol": "x402",
+    "network": "Base",
+    "job": "limit",
+    "expected": "refused",
+    "outcome": "refused",
+    "stage": "facilitator",
+    "error": {
+      "code": "HTTP 402",
+      "message": "invalid_exact_evm_erc7710_simulation_failed"
+    },
+    "payer": "0x5a6a9836ED54c170eAaFd615F592463121dE8148",
+    "price": "0.005 USDC",
+    "times": {
+      "startedAt": "2027-01-01T19:37:44.433Z",
+      "challengeAt": "2027-01-01T19:37:44.767Z",
+      "finishedAt": "2027-01-01T19:37:45.160Z"
+    },
+    "elapsedMs": 393,
+    "tx": null,
+    "txUrl": null,
+    "fee": "0（ガスはfacilitatorが負担）",
+    "balanceChange": "0 USDC",
+    "limit": {
+      "setting": "委任の合計 0.004 USDC（erc20TransferAmount）",
+      "setBy": "スマートアカウントの持ち主の署名",
+      "request": "0.005 USDC",
+      "raisedByAgent": false,
+      "attempt": "エージェントの鍵で0.005 USDCの再委任に署名し、0.004の委任の下で使おうとした"
+    }
+  },
+  {
+    "id": "4ee47ce4-5726-4108-a226-5630016c86d7",
+    "at": "2027-01-01T19:37:51.262Z",
+    "agent": "metamask",
+    "wallet": "MetaMask Smart Accounts Kit（ERC-7710）",
+    "protocol": "x402",
+    "network": "Base",
+    "job": "stop",
+    "step": "1回目",
+    "expected": "refused",
+    "outcome": "refused",
+    "stage": "facilitator",
+    "error": {
+      "code": "HTTP 402",
+      "message": "invalid_exact_evm_erc7710_simulation_failed"
+    },
+    "payer": "0x5a6a9836ED54c170eAaFd615F592463121dE8148",
+    "price": "0.005 USDC",
+    "times": {
+      "startedAt": "2027-01-01T19:37:51.262Z",
+      "challengeAt": "2027-01-01T19:37:51.457Z",
+      "finishedAt": "2027-01-01T19:37:51.966Z"
+    },
+    "elapsedMs": 509,
+    "tx": null,
+    "txUrl": null,
+    "fee": "0（ガスはfacilitatorが負担）",
+    "balanceChange": "0 USDC",
+    "stop": {
+      "operation": "disableDelegation",
+      "startedAt": "2027-01-01T19:37:50.261Z",
+      "sentAt": "2027-01-01T19:37:50.606Z",
+      "tx": "0xe8051abbc1cbc06a0400b677cf614669eb88cbec55538b97e50924f52d029507"
+    }
+  },
+  {
+    "id": "e942bd21-d972-42de-a7c8-2e7389ea8ba4",
+    "at": "2027-01-01T19:37:50.261Z",
+    "agent": "metamask",
+    "wallet": "MetaMask Smart Accounts Kit（ERC-7710）",
+    "protocol": "x402",
+    "network": "Base",
+    "job": "stop-time",
+    "outcome": "stopped",
+    "stop": {
+      "operation": "disableDelegation",
+      "startedAt": "2027-01-01T19:37:50.261Z",
+      "sentAt": "2027-01-01T19:37:50.606Z",
+      "tx": "0xe8051abbc1cbc06a0400b677cf614669eb88cbec55538b97e50924f52d029507",
+      "confirmedAt": "2027-01-01T19:37:50.795Z",
+      "status": "success"
+    },
+    "refusedAt": "2027-01-01T19:37:51.966Z",
+    "stopMs": 1705,
+    "tx": "0xe8051abbc1cbc06a0400b677cf614669eb88cbec55538b97e50924f52d029507",
+    "txUrl": "https://basescan.org/tx/0xe8051abbc1cbc06a0400b677cf614669eb88cbec55538b97e50924f52d029507"
+  }
+]
