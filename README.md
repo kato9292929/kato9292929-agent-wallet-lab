@@ -19,9 +19,10 @@ npm test
 npm run build
 node scripts/rehearse-metamask.mjs
 node scripts/rehearse-tempo.mjs
+node scripts/rehearse-bridge.mjs
 ```
 
-`rehearse-*`は資金を使わない。前者はBaseの模擬実行、後者はTempoのテストネット。実測の手順は[docs/runbook.md](docs/runbook.md)、着手前の調査は[docs/preflight.md](docs/preflight.md)。
+`rehearse-*`は資金を使わない。metamaskとbridgeはBaseの模擬実行、tempoはテストネット。実測の手順は[docs/runbook.md](docs/runbook.md)、着手前の調査は[docs/preflight.md](docs/preflight.md)。
 
 ## 環境変数
 

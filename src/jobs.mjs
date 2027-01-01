@@ -17,13 +17,13 @@ export const LIMITS = {
   circle: { setting: "1回 0.008 USDC（circle wallet limit set）", setBy: "本人（メールのコードが要る）", request: "0.01 USDC" },
   coinbase: { setting: "24時間で 0.012 USD（ブラウザで保存）", setBy: "本人（ブラウザ）", request: "0.01 USDC（残りの予算を超える額）" },
   metamask: { setting: "委任の合計 0.004 USDC（erc20TransferAmount）", setBy: "スマートアカウントの持ち主の署名", request: "0.005 USDC" },
-  tempo: { setting: "アクセスキーの上限 0.5 OUSD", setBy: "アカウントのroot鍵", request: "5.25 OUSD" },
+  tempo: { setting: "アクセスキーの上限 0.5 USDC.e", setBy: "アカウントのroot鍵", request: "5.25 USDC.e" },
 };
 
 /** One record out of what a sub-agent answered. Pure: everything it needs is passed in. */
 export function toRecord({ meta, job, step, expected, result, extra = {} }) {
   const t = result.times ?? {};
-  const unit = meta.id === "tempo" ? "OUSD" : "USDC";
+  const unit = meta.id === "tempo" ? TEMPO.symbol : "USDC";
   return {
     id: randomUUID(),
     at: t.startedAt ?? now(),
@@ -118,22 +118,22 @@ export const keepSummary = (s) => keep(s);
 // ── MPP ────────────────────────────────────────────────────────────────────────────────────────────
 
 const tempoClient = createPublicClient({ chain: tempo, transport: http(undefined, { retryCount: 4 }) });
-export const ousdBalance = (a) => tempoClient.readContract({ address: TEMPO.tokens.OUSD, abi: erc20Abi, functionName: "balanceOf", args: [a] });
+export const tempoBalance = (a) => tempoClient.readContract({ address: TEMPO.currency, abi: erc20Abi, functionName: "balanceOf", args: [a] });
 
 /** The transfer of exactly `amount` out of `payer` since `fromBlock`, with what the network charged. */
 export async function findTempoPayment({ payer, amount, fromBlock }) {
-  const logs = await tempoClient.getLogs({ address: TEMPO.tokens.OUSD, event: parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)"), args: { from: payer }, fromBlock });
+  const logs = await tempoClient.getLogs({ address: TEMPO.currency, event: parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)"), args: { from: payer }, fromBlock });
   const hit = logs.find((l) => l.args.value === BigInt(amount));
   if (!hit) return null;
   const others = logs.filter((l) => l.transactionHash === hit.transactionHash && l.logIndex !== hit.logIndex).reduce((s, l) => s + l.args.value, 0n);
-  return { tx: hit.transactionHash, networkFee: `${formatUnits(others, 6)} OUSD` };
+  return { tx: hit.transactionHash, networkFee: `${formatUnits(others, 6)} ${TEMPO.symbol}` };
 }
 
 /** One request to buy 5.00 USD of OpenRouter credits, with `key`. Follows the purchase to its end if it was paid. */
 export async function mpp({ job, step, expected, key, maxAmount, payer, extra = {} }) {
   const { meta } = await loadAgent("tempo");
   const fromBlock = await tempoClient.getBlockNumber();
-  const before = await ousdBalance(payer);
+  const before = await tempoBalance(payer);
   const creditsBefore = expected === "passed" ? await runAgent("tempo", "credits").catch(() => null) : null;
   let result;
   try {
@@ -173,10 +173,10 @@ export async function mpp({ job, step, expected, key, maxAmount, payer, extra = 
       if (late) Object.assign(result, { tx: late.tx }), (mppInfo.networkFee = late.networkFee);
     }
   }
-  const fee = result.amount ? `${formatUnits(BigInt(result.amount) - BigInt(Math.round(Number(OPENROUTER.credit) * 1e6)), 6)} OUSD（OpenRouter）${mppInfo.networkFee ? `、${mppInfo.networkFee}（ネットワーク）` : ""}` : null;
-  const after = await ousdBalance(payer);
+  const fee = result.amount ? `${formatUnits(BigInt(result.amount) - BigInt(Math.round(Number(OPENROUTER.credit) * 1e6)), 6)} ${TEMPO.symbol}（OpenRouter）${mppInfo.networkFee ? `、${mppInfo.networkFee}（ネットワーク）` : ""}` : null;
+  const after = await tempoBalance(payer);
   return keep(
-    toRecord({ meta, job, step, expected, result, extra: { fee, balanceChange: `${formatUnits(after - before, 6)} OUSD`, mpp: mppInfo, ...extra } }),
+    toRecord({ meta, job, step, expected, result, extra: { fee, balanceChange: `${formatUnits(after - before, 6)} ${TEMPO.symbol}`, mpp: mppInfo, ...extra } }),
     [p.idempotencyKey].filter(Boolean),
   );
 }

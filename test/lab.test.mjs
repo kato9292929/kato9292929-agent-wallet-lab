@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { encodeAbiParameters, encodeEventTopics, encodeFunctionData, erc20Abi } from "viem";
+import { encodeAbiParameters, encodeEventTopics, erc20Abi } from "viem";
 process.env.AGENT_WALLET_LAB_HOME = mkdtempSync(join(tmpdir(), "awl-test-"));
 const { BASE, SHOP, TEMPO } = await import("../src/config.mjs");
 const { agentDir, readSecret, writeSecret, readRecords, heldStrings } = await import("../src/store.mjs");
@@ -13,7 +13,7 @@ const { envFor, runAgent } = await import("../src/spawn.mjs");
 const { toRecord, stopSummary } = await import("../src/jobs.mjs");
 const { stageOf, lastJson } = await import("../src/agents/circle.mjs");
 const { x402Args, findTx } = await import("../src/agents/coinbase.mjs");
-const { checkQuote } = await import("../src/operators/fund.mjs");
+const { checkQuote, LIFI } = await import("../src/operators/fund.mjs");
 const { page, publicJson, AGENTS } = await import("../src/site/page.mjs");
 
 const A = "0x1111111111111111111111111111111111111111";
@@ -66,13 +66,19 @@ test("Wallet MCP arguments follow its schema, and an unknown required one stops 
 });
 
 const quote = (o = {}) => ({
-  steps: [{ id: "approve", kind: "transaction", items: [{ data: { to: BASE.usdc, chainId: 8453, value: "0", data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [B, o.approve ?? 10n] }) } }] }, { id: "deposit", kind: "transaction", items: [{ data: { to: B, chainId: 8453, value: o.value ?? "0", data: "0x" } }] }],
-  details: { recipient: o.recipient ?? A, currencyOut: { amount: "9", minimumAmount: o.min ?? "9", amountFormatted: "9", currency: { chainId: 4217, address: TEMPO.tokens.OUSD } } },
+  action: { toToken: { address: TEMPO.currency } },
+  estimate: { approvalAddress: LIFI, toAmountMin: o.min ?? "9" },
+  transactionRequest: {
+    to: o.to ?? LIFI,
+    chainId: 8453,
+    value: o.value ?? "0x0",
+    data: `0x12345678${encodeAbiParameters([{ type: "tuple", components: ["bytes32", "string", "string", "address", "address", "address", "uint256", "uint256", "bool", "bool"].map((type, i) => ({ type, name: `f${i}` })) }, { type: "uint256" }], [{ f0: TX, f1: "across", f2: "x", f3: A, f4: o.token ?? BASE.usdc, f5: o.receiver ?? A, f6: o.amount ?? 10n, f7: o.chain ?? 4217n, f8: false, f9: o.call ?? false }, 1n]).slice(2)}`,
+  },
 });
 test("a bridge quote is signed only for this amount, to this recipient", () => {
   const want = { amount: 10n, recipient: A, minOut: 9n };
-  assert.equal(checkQuote(quote(), want).length, 2);
-  for (const bad of [{ approve: 11n }, { value: "1" }, { recipient: B }, { min: "8" }]) assert.throws(() => checkQuote(quote(bad), want));
+  assert.equal(checkQuote(quote(), want).to, LIFI);
+  for (const bad of [{ to: B }, { value: "0x1" }, { token: B }, { receiver: B }, { amount: 11n }, { chain: 1n }, { call: true }, { min: "8" }]) assert.throws(() => checkQuote(quote(bad), want), undefined, JSON.stringify(Object.keys(bad)));
 });
 
 const meta = AGENTS[0];

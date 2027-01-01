@@ -5,12 +5,16 @@ export const BASE = {
   usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
   tx: (h) => `https://basescan.org/tx/${h}`,
 };
+/** OpenRouter takes OUSD and USDC.e. USDC.e is what the bridge from Base delivers, so nothing is swapped. */
+const USDC_E = "0x20c000000000000000000000b9537d11c60e8b50";
 export const TEMPO = {
+  currency: USDC_E,
+  symbol: "USDC.e",
   chainId: 4217,
   tx: (h) => `https://explore.tempo.xyz/tx/${h}`,
   tokens: {
     OUSD: "0x20c0000000000000000000006a37DA5C996874BE",
-    "USDC.e": "0x20c000000000000000000000b9537d11c60e8b50",
+    "USDC.e": USDC_E,
   },
 };
 const OSD = "https://osd.x402jp.com/api/edinet";

@@ -1,4 +1,4 @@
-# 着手前の調査（2026-12-25）
+# 着手前の調査（2026-12-25、2027-01-01に再確認）
 
 公式ドキュメント・ライブラリの最新版・本番の応答・資金を使わない予行で確かめた結果。
 
@@ -8,7 +8,7 @@
 - metamaskの購入先は`https://osd.x402jp.com/api/edinet/erc7710/company/7203`。同じデータを同じ価格で返し、MetaMaskのfacilitatorだけにつなぐ。既存URLの402は変わっていない
 - circleは`services pay --direct`。スマートアカウントの署名が受け付けられるかは最初の1回で確かめる
 - coinbaseはWallet MCPのagent wallet。クライアント登録と許可画面までこの環境から届く。使えないときだけCDP SDKにする
-- Tempoの資金は、BaseのUSDCからRelay（鍵は不要）でOUSDにする。5.40 USDCの見積りは最低5.267 OUSD
+- Tempoの資金は、BaseのUSDCからLI.FI（鍵は不要、経路はAcross）でUSDC.eにする。5.45 USDCの見積りは最低5.4347 USDC.e（2027-01-01）。OpenRouterはUSDC.eも受け付けるため、OUSDへの両替はしない。Relayは2027-01-01時点でTempoを止めている（`CHAIN_DISABLED`）
 - 鍵はサブエージェントごとに新しく作る
 
 ## 資金を使わない予行

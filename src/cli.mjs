@@ -22,7 +22,7 @@ const commands = {
     console.log("入金先（Base）", fund.depositAddress(), await fund.balances());
     for (const id of Object.keys(AGENTS)) {
       const at = address(id);
-      console.log(id, at ?? "未準備", at ? (id === "tempo" ? `${Number(await jobs.ousdBalance(at)) / 1e6} OUSD` : await fund.balances(at)) : "");
+      console.log(id, at ?? "未準備", at ? (id === "tempo" ? `${Number(await jobs.tempoBalance(at)) / 1e6} USDC.e` : await fund.balances(at)) : "");
     }
   },
   async "circle-login"(profile, email) {
@@ -75,7 +75,7 @@ const commands = {
   async limit(id) {
     if (id !== "tempo") return show(await jobs.limit(id, address(id)));
     const payer = address(id);
-    show(await jobs.mpp({ job: "limit", step: "コードの上限", expected: "refused", key: "purchase", maxAmount: "1", payer, extra: { limit: { setting: "mppxのmaxAmount 1 OUSD（Tempo CLIの--max-spendにあたる）", setBy: "エージェントのコード", request: "5.25 OUSD", raisedByAgent: true, attempt: "エージェントが動かすコードの引数なので、値を変えれば通る" } } }));
+    show(await jobs.mpp({ job: "limit", step: "コードの上限", expected: "refused", key: "purchase", maxAmount: "1", payer, extra: { limit: { setting: "mppxのmaxAmount 1 USDC.e（Tempo CLIの--max-spendにあたる）", setBy: "エージェントのコード", request: "5.25 USDC.e", raisedByAgent: true, attempt: "エージェントが動かすコードの引数なので、値を変えれば通る" } } }));
     const up = await runAgent(id, "raise", { key: "small", limit: "6" });
     show(await jobs.mpp({ job: "limit", step: "アクセスキーの上限", expected: "refused", key: "small", payer, extra: { limit: { ...jobs.LIMITS.tempo, raisedByAgent: !up.refused, attempt: clean(up.error, 300) } } }));
   },

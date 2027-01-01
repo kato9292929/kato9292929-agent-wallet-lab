@@ -45,7 +45,7 @@ function record(r) {
     r.limit && row("設定した人", esc(r.limit.setBy)),
     r.limit && row("エージェントが上限を変えられるか", `${r.limit.raisedByAgent === null ? "確かめられず" : r.limit.raisedByAgent ? "変えられる" : "変えられない"}${r.limit.attempt ? `<br><code>${esc(r.limit.attempt)}</code>` : ""}`),
     r.stop && row("止める操作", `${esc(r.stop.operation)}（${esc(jst(r.stop.startedAt))}）`),
-    r.mpp?.quote && row("見積り", esc(`${r.mpp.quote.total} OUSD`)),
+    r.mpp?.quote && row("見積り", esc(`${r.mpp.quote.total} USDC.e`)),
     r.mpp?.purchaseId && row("購入ID", `<code>${esc(r.mpp.purchaseId)}</code>`),
     r.mpp?.idempotencyKey && row("Idempotency-Key", `<code>${esc(r.mpp.idempotencyKey)}</code>`),
     r.mpp?.timeline?.length && row("状態", r.mpp.timeline.map((t) => `${esc(t.status)} ${esc(jst(t.at))}`).join("<br>")),

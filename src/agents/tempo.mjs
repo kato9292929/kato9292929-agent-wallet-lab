@@ -27,7 +27,7 @@ export function accessAccount(name) {
 }
 
 /** `updateSpendingLimit`, signed by the access key itself. */
-export const raiseOwnLimit = (account, limit, { chain = tempoChain, token = TEMPO.tokens.OUSD } = {}) =>
+export const raiseOwnLimit = (account, limit, { chain = tempoChain, token = TEMPO.currency } = {}) =>
   createClient({ account, chain, transport: http() })
     .extend(tempoActions())
     .accessKey.updateLimitSync({ accessKey: account, token, limit: parseUnits(limit, DECIMALS), feeToken: token });
@@ -50,7 +50,7 @@ export function tempoOffer(res, { currency } = {}) {
  * One charge. `key`: which access key signs. `maxAmount`: the cap in the agent's own code (mppx `maxAmount`, what
  * `--max-spend` is to the Tempo CLI). The credential is sent once and never again, whatever comes back.
  */
-export async function charge({ url, method = "POST", headers = {}, body, key, maxAmount = OPENROUTER.maxTotal, chain = tempoChain, currency = TEMPO.tokens.OUSD, credentialHeader = "Payment-Authorization" }) {
+export async function charge({ url, method = "POST", headers = {}, body, key, maxAmount = OPENROUTER.maxTotal, chain = tempoChain, currency = TEMPO.currency, credentialHeader = "Payment-Authorization" }) {
   const send = (h) => fetch(url, { method, headers: { ...headers, ...h }, body, signal: AbortSignal.timeout(90_000) });
   const startedAt = now();
   const quote = await send({});
